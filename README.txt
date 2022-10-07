@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=XPG3QWEM8U7YN
 Tags: Bible, biblia, Scripture, Christian, verses, references, theology, teologia, versículo, cristianismo
 Requires at least: 3.0.1
 Tested up to: 6.0.2
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -29,6 +29,7 @@ When the user hovers over the mouse, a popup will open containing the biblical t
 - **Romanos 7:25-8:1** parses two chapter/verse pairs separated with hyphen
 - **Romanos 12:1,2** parses two versions separated with comma
 - **Rm 12:1-2,4,13**
+- **Rm 12:1-2,4,13;13:2;14:2-4,6**
 
 == Installation ==
 
@@ -55,6 +56,7 @@ The version used is João Ferreira de Almeida
 
 1. In this example, the plugin captured the biblical reference in this format.
 2. As you can see, several formats are easily identified by the plugin.
+3. Select the translation for the biblical text. We provide 3 translations in several languages.
 
 == About the operation ==
 
@@ -70,6 +72,11 @@ We will have new features in the next update.
 We are working on implementing new Bible versions and new customization features.
 
 == Changelog ==
+
+= 1.1.0 =
+* refactor: regex update for get more reference;
+* feat: Added settings page to select translation;
+* chore: update translation pt_BR.
 
 = 1.0.0 =
 * Initial version

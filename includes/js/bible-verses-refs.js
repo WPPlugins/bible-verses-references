@@ -5,7 +5,11 @@ jQuery( document ).ready( function() {
         title   = false;
     
     async function getVerses(ref) {
-        const url = `https://bible-api.com/${ref}?translation=almeida`
+        ref = ref.replaceAll(';', ",")
+        let url = `https://bible-api.com/${ref}`
+        if (bible_verses_refs.translation) {
+            url += `?translation=${bible_verses_refs.translation}`
+        }
         const response = await fetch(url)
         if (!response.ok) {
             throw new Error(`Um erro ocorreu: ${response.status}`);

@@ -1,10 +1,10 @@
 <?php
 /*
     Plugin Name: Bible Verses References
-    Version: 1.0.0
+    Version: 1.1.0
     Description: This plugin adds a popup to all bible references present in the content.
     Author: Klaylton Fernando
-    Author URI: https://github.com/bboyguil
+    Author URI: https://github.com/klaylton
     Plugin URI: https://blogdosemeador.com
     License: GPL-2.0+
     License URI: http://www.gnu.org/licenses/gpl-2.0.txt
@@ -21,12 +21,15 @@
 
     require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-activate.php';
     require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-deactivate.php';
+    require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-settings.php';
 
-    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.0.0' );
+    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.1.0' );
 
 class Bible_Verses_References {
 
     private static $instance;
+
+    private $plugin_name = 'Bible Verses References';
  
     private function __construct() {
 
@@ -46,9 +49,13 @@ class Bible_Verses_References {
     }
 
     public function enqueue_custom_scripts() {
-
+        $translation = get_option( 'bible_verses_refs_settings' )['translations'];
+        $data = array(
+            'translation' => $translation
+        );
         wp_enqueue_style( 'bible-verses-refs-css', plugin_dir_url( __FILE__ ) . 'includes/css/bible-verses-refs.css', array(), BIBLE_VERSES_REFERENCES_VERSION, 'all' );
         wp_enqueue_script( 'bible-verses-refs-js', plugin_dir_url( __FILE__ ) . 'includes/js/bible-verses-refs.js', array('jquery'), BIBLE_VERSES_REFERENCES_VERSION, true );
+        wp_localize_script( 'bible-verses-refs-js', 'bible_verses_refs', $data );
         // wp_enqueue_script( 'bible-js', plugin_dir_url( __FILE__ ) . 'assets/popup-vanilla.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
         // wp_enqueue_script( 'request-verse-js', plugin_dir_url( __FILE__ ) . 'assets/temp.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
 
@@ -58,17 +65,20 @@ class Bible_Verses_References {
 
         $reg = '/((?:(?:[123]|I{1,3})\s*)?(?:[A-Z][A-Za-záàâãéèêíïóôõöúçñÁÀÂÃÉÈÍÏÓÔÕÖÚÇÑ]+|Ct|Cc).?\s*(?:1?[0-9]?[0-9])(:|\.)\s*\d{1,3}(?:[,-]\s*\d{1,3})*(?:;\s*(?:(?:[123]|I{1,3})\s*)?(?:[A-Z][A-Za-záàâãéèêíïóôõöúçñÁÀÂÃÉÈÍÏÓÔÕÖÚÇÑ]+|Ct|Cc)?.?\s*(?:1?[0-9]?[0-9]):\s*\d{1,3}(?:[,-]\s*\d{1,3})*)*)/';
         $reg2 = '/((?:[1234]\s?)?[a-zа-я]+)(\s?\d+(?::(?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*(?:;\s?\d+(?::(?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*|;))*)?)/i';
-
-        $content = preg_replace_callback( $reg, array( $this, 'output_html' ), $content );
+        $reg3 = '/((?:([123]|I{1,3})\s?)?[A-Z][A-Za-zá-ùÁ-Ù]+|Ct|Cc)(\s?\d+(?:[:.](?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*(?:;\s?\d+(?::(?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*|;))*)?)/';
+        
+        $content = preg_replace_callback( $reg3, array( $this, 'output_html' ), $content );
 
         return $content;
 
     }
 
     public function output_html( $references ) {
-
-        return '<abbr rel="tooltip" title="Aguarde...">' . str_replace(".",":", $references[1] )  . '</abbr>';
-        
+        $patterns = array();
+        $patterns[0] = '/\./';
+        $replacements = array();
+        $replacements[0] = ':';
+        return '<abbr rel="tooltip" title="Aguarde...">' . preg_replace("/\./",":", $references[0] )  . '</abbr>';
     }
 
     // Create Shortcode tooltip
@@ -86,13 +96,13 @@ class Bible_Verses_References {
         $tip = $atts['tip'];
 
         $output = '<abbr rel="tooltip" title="'. $tip .'">' . str_replace(".",":", $content )  . '</abbr>';
-        return $output;
+        return $content;
     }
 
     // Temp deactivate
     public function text( $ref ){
-        
-        $url = "https://bible-api.com/" . $ref . "?translation=almeida";
+        $translation = get_option( 'bible_verses_refs_settings' )['translations'];
+        $url = "https://bible-api.com/" . $ref . "?translation=" . $translation;
 
         $args = array(
                     'timeout' => 120,
