@@ -1,102 +1,139 @@
-jQuery( document ).ready( function() {
-    var targets = jQuery( '[rel~=tooltip]' ),
-        target  = false,
+document.addEventListener("DOMContentLoaded", function () {
+    const targets = document.querySelectorAll("[rel~=tooltip]");
+    let target = false,
         tooltip = false,
-        title   = false;
-    
+        title = false,
+        timeout;
+
     async function getVerses(ref) {
-        ref = ref.replaceAll(';', ",")
-        let url = `https://bible-api.com/${ref}`
+        ref = ref.replaceAll(";", ",");
+        let url = `https://bible-api.com/${ref}`;
         if (bible_verses_refs.translation) {
-            url += `?translation=${bible_verses_refs.translation}`
+            url += `?translation=${bible_verses_refs.translation}`;
         }
-        const response = await fetch(url)
+        const response = await fetch(url);
         if (!response.ok) {
             throw new Error(`Um erro ocorreu: ${response.status}`);
         }
-        const json = await response.json()
-        return json.text
+        const json = await response.json();
+        const verses = json.verses.reduce((acc, verse) => {
+            acc += `<sup>(${verse.chapter}.${verse.verse}) </sup>${verse.text}`;
+            return acc;
+        }, "");
+
+        return { verses, translation: json.translation_name };
     }
- 
-    targets.bind( 'mouseenter', async function() {
-        target  = jQuery( this );
-        if (target.attr('title') == 'Aguarde...') {
-            tip = await getVerses(target.text())
-        } else {
-            tip = target.attr('title')
-        }
-        tooltip = jQuery('<div id="tooltip"></div>'),
 
-        container = jQuery('<div class="rtContainer"></div>'),
-        tooltipheader = jQuery('<div class="rtTooltipHeader"></div>'),
-        tooltipbody = jQuery('<div class="rtTooltipBody"></div>'),
-        tooltipfooter = jQuery('<div class="rtTooltipFooter"></div>');
+    targets.forEach(function (citeTag) {
+        citeTag.addEventListener("mouseenter", async function () {
+            target = this;
 
-        container.append(tooltipheader, tooltipbody, tooltipfooter);
-        tooltip.append(container);
- 
-        if( !tip || tip == '' )
-            return false;
- 
-        target.removeAttr( 'title' );
-        tooltipheader.html(target.text());
-        tooltipbody.html(tip);
-        tooltip.css( 'opacity', 0 )
-                .addClass("rtTooltip rtLight rtTooltipDropShadow")
-                .appendTo( 'body' );
- 
-        var init_tooltip = function() {
-            if( jQuery( window ).width() < tooltip.outerWidth() * 1.5 ) {
-                tooltip.css( 'max-width', jQuery( window ).width() / 2 );
-            } else {
-                tooltip.css( 'max-width', 340 );
+            if (target.dataset.status == "ok") return;
+
+            let tip = "";
+            let ref = target.textContent;
+            if (!target.dataset.ref) {
+                target.dataset.ref = ref;
             }
- 
-            var pos_left = target.offset().left + ( target.outerWidth() / 2 ) - ( tooltip.outerWidth() / 2 );
-            var pos_top  = target.offset().top - jQuery(document).scrollTop() - tooltip.outerHeight() - 20;
- 
-            if( pos_left < 0 ) {
-                pos_left = target.offset().left + target.outerWidth() / 2 - 20;
-                tooltip.addClass( 'left' );
-            } else {
-                tooltip.removeClass( 'left' );
+
+            if (!target.dataset.status) {
+                tooltip = document.createElement("div");
+                tooltip.id = "tooltip";
+                tooltip.className = "rtTooltip rtLight rtTooltipDropShadow";
+                container = document.createElement("div");
+                container.className = "rtContainer";
+                tooltipheader = document.createElement("div");
+                tooltipheader.className = "rtTooltipHeader";
+                tooltipbody = document.createElement("div");
+                tooltipbody.className = "rtTooltipBody";
+                tooltipfooter = document.createElement("div");
+                tooltipfooter.className = "rtTooltipFooter";
+
+                container.appendChild(tooltipheader);
+                container.appendChild(tooltipbody);
+                container.appendChild(tooltipfooter);
+                tooltip.appendChild(container);
+
+                tooltipheader.innerHTML = target.dataset.ref;
+                tooltipbody.innerHTML = `${bible_verses_refs.await}`;
+                target.appendChild(tooltip);
+
+                init_tooltip();
+
+                target.dataset.status = "load";
             }
- 
-            if( pos_left + tooltip.outerWidth() > jQuery( window ).width() ) {
-                pos_left = target.offset().left - tooltip.outerWidth() + target.outerWidth() / 2 + 20;
-                tooltip.addClass( 'right' );
+
+            if (target.dataset.status == "load") {
+                // Configura um timeout para 2 segundos
+                timeout = setTimeout(async function () {
+                    tip = await getVerses(target.dataset.ref);
+                    tooltipbody.innerHTML = tip.verses;
+                    tooltipfooter.innerHTML = tip.translation;
+                    target.dataset.translation = tip.translation;
+                    target.dataset.verses = tip.verses;
+                    target.dataset.status = "ok";
+                    init_tooltip();
+                }, 1);
             } else {
-                tooltip.removeClass( 'right');
+                tooltipbody.innerHTML = title;
+                init_tooltip();
             }
- 
-            if( pos_top < 0 ) {
-                var pos_top  = target.offset().top + target.outerHeight();
-                tooltip.addClass( 'top' );
-            } else {
-                pos_top  = target.offset().top - tooltip.outerHeight() - 20;
-                tooltip.removeClass( 'top' );
+
+            function init_tooltip() {
+                if (window.innerWidth < tooltip.offsetWidth * 1.5) {
+                    tooltip.style.maxWidth = window.innerWidth / 2 + "px";
+                } else {
+                    tooltip.style.maxWidth = "340px";
+                }
+
+                let pos_left =
+                    target.offsetLeft +
+                    target.offsetWidth / 2 -
+                    tooltip.offsetWidth / 2;
+                let pos_top =
+                    target.offsetTop -
+                    document.documentElement.scrollTop -
+                    tooltip.offsetHeight -
+                    20;
+
+                if (pos_left < 0) {
+                    pos_left = target.offsetLeft + target.offsetWidth / 2 - 20;
+                    tooltip.classList.add("left");
+                } else {
+                    tooltip.classList.remove("left");
+                }
+
+                if (pos_left + tooltip.offsetWidth > window.innerWidth) {
+                    pos_left =
+                        target.offsetLeft -
+                        tooltip.offsetWidth +
+                        target.offsetWidth / 2 +
+                        20;
+                    tooltip.classList.add("right");
+                } else {
+                    tooltip.classList.remove("right");
+                }
+
+                if (pos_top < 0) {
+                    pos_top = target.offsetTop + target.offsetHeight;
+                    tooltip.classList.add("top");
+                } else {
+                    pos_top = target.offsetTop - tooltip.offsetHeight - 2;
+                    tooltip.classList.remove("top");
+                }
+
+                tooltip.style.left = pos_left + "px";
+                tooltip.style.top = pos_top + "px";
+                tooltip.style.transition = "top 0.05s, opacity 0.05s";
+                tooltip.style.opacity = 1;
             }
- 
-            tooltip.css( { left: pos_left, top: pos_top } )
-                   .animate( { top: '+=10', opacity: 1 }, 50 );
-        };
- 
-        init_tooltip();
-        jQuery( window ).resize( init_tooltip );
- 
-        const remove_tooltip = function()
-        {
-            tooltip.animate( { top: '-=10', opacity: 0 }, 50, function()
-            {
-                jQuery( this ).remove();
-            });
- 
-            target.attr( 'title', tip );
-        };
- 
-        target.bind( 'mouseleave', remove_tooltip );
-        tooltip.bind( 'click', remove_tooltip );
+
+            const remove_tooltip = function (event) {
+                clearTimeout(timeout);
+            };
+
+            window.addEventListener("resize", init_tooltip);
+            target.addEventListener("mouseout", remove_tooltip);
+        });
     });
 });
-
-

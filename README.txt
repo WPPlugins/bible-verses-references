@@ -2,9 +2,9 @@
 Contributors: bboyguil
 Donate link: https://www.paypal.com/donate/?hosted_button_id=XPG3QWEM8U7YN
 Tags: Bible, biblia, Scripture, Christian, verses, references, theology, teologia, versículo, cristianismo
-Requires at least: 3.0.1
-Tested up to: 6.0.2
-Stable tag: 1.1.0
+Requires at least: 5.0.0
+Tested up to: 6.4.3
+Stable tag: 1.1.1
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -39,7 +39,6 @@ When the user hovers over the mouse, a popup will open containing the biblical t
 2. Search for `WP Custom Code`;
 3. Click `Install`, then `Activate`.
 
-
 = Manual Installation =
 
 1. Download the plugin as a .zip file;
@@ -72,6 +71,10 @@ We will have new features in the next update.
 We are working on implementing new Bible versions and new customization features.
 
 == Changelog ==
+= 1.1.1 =
+* improvements: now the popup arrow is not misaligned;
+* improvements: greater precision when searching for references;
+* chore: add icon to indicate reference with available popup;
 
 = 1.1.0 =
 * refactor: regex update for get more reference;

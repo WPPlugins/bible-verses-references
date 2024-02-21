@@ -1,12 +1,37 @@
-abbr {
-    border-bottom: 1px dotted #111111;
+
+cite {
     cursor: help;
     display: inline-block;
-    font-weight: bold;
+    font-weight: 600;
+    font-style: normal;
+    line-height: inherit;
+}
+
+cite::after {
+    background-image: url(/wp-content/plugins/bible-verses-references/includes/images/footnote.png);
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-size: 12px;
+    content: "";
+    cursor: context-menu;
+    display: inline-block;
+    height: 12px;
+    margin: 3px;
+    opacity: .5;
+    width: 12px;
+}
+
+cite:hover::after {
+    opacity: 1;
 }
 
 #tooltip {
     position: absolute;
+    display: none;
+}
+
+cite:hover #tooltip {
+    display: block;
 }
 
 /* Setas */
@@ -15,11 +40,11 @@ abbr {
     height: 0;
     border-left: 10px solid transparent;
     border-right: 10px solid transparent;
-    border-top: 10px solid #ccc;
+    border-top: 10px solid #fff;
     content: '';
     position: absolute;
     left: 50%;
-    bottom: -10px;
+    /* bottom: -10px; */
     margin-left: -10px;
 }
 
@@ -47,7 +72,13 @@ abbr {
 }
 
 .rtTooltipBody {
-    font-family: Helvetica, Arial, serif
+    font-family: Helvetica, Arial, serif;
+    max-height: 450px;
+    overflow: auto;
+}
+
+.rtTooltipBody sup{
+    font-weight: bold;
 }
 
 .rtTooltipBody .ch-ref {
@@ -55,13 +86,16 @@ abbr {
 }
 
 .rtTooltipFooter {
-    font-family: Helvetica, Arial, serif
+    font-size: 8px;
+    font-weight: normal;
+    font-style: normal;
+    color: #bbb;
 }
 
 .rtTooltipDropShadow .rtContainer {
-    -webkit-box-shadow: 0 0 6px 0 #444;
-    -moz-box-shadow: 0 0 6px 0 #444;
-    box-shadow: 0 0 6px 0 #444
+    -webkit-box-shadow: 0 0 10px 0 #444;
+    -moz-box-shadow: 0 0 10px 0 #444;
+    box-shadow: 0 0 10px 0 #444
 }
 
 .rtTooltipRoundedCorners .rtContainer {
@@ -86,7 +120,8 @@ abbr {
 }
 
 .rtLight .rtContainer {
-    background: #fff
+    background: #fff;
+    position: relative;
 }
 
 .rtLight .rtTooltipHeader {
@@ -95,7 +130,8 @@ abbr {
 }
 
 .rtLight .rtTooltipBody {
-    color: #666
+    color: #666666;
+    font-weight: normal;
 }
 
 .rtLight .rtTooltipBrandLink a:link,
@@ -157,7 +193,7 @@ abbr {
     width: 400px;
     min-height: 140px;
     z-index: 99;
-    max-width: 100%
+    max-width: 100%;
 }
 
 .rtTooltip div {

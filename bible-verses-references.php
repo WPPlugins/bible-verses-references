@@ -1,7 +1,7 @@
 <?php
 /*
     Plugin Name: Bible Verses References
-    Version: 1.1.0
+    Version: 1.1.1
     Description: This plugin adds a popup to all bible references present in the content.
     Author: Klaylton Fernando
     Author URI: https://github.com/klaylton
@@ -9,7 +9,7 @@
     License: GPL-2.0+
     License URI: http://www.gnu.org/licenses/gpl-2.0.txt
     Requires at least: 5.0
-    Requires PHP: 7.2
+    Requires PHP: 7.0
     Text Domain: bible-verses-refs
     Domain Path: /languages
 */
@@ -51,14 +51,12 @@ class Bible_Verses_References {
     public function enqueue_custom_scripts() {
         $translation = get_option( 'bible_verses_refs_settings' )['translations'];
         $data = array(
-            'translation' => $translation
+            'translation' => $translation,
+            'await' => _('Await...', 'bible-verses-refs')
         );
         wp_enqueue_style( 'bible-verses-refs-css', plugin_dir_url( __FILE__ ) . 'includes/css/bible-verses-refs.css', array(), BIBLE_VERSES_REFERENCES_VERSION, 'all' );
-        wp_enqueue_script( 'bible-verses-refs-js', plugin_dir_url( __FILE__ ) . 'includes/js/bible-verses-refs.js', array('jquery'), BIBLE_VERSES_REFERENCES_VERSION, true );
+        wp_enqueue_script( 'bible-verses-refs-js', plugin_dir_url( __FILE__ ) . 'includes/js/bible-verses-refs.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
         wp_localize_script( 'bible-verses-refs-js', 'bible_verses_refs', $data );
-        // wp_enqueue_script( 'bible-js', plugin_dir_url( __FILE__ ) . 'assets/popup-vanilla.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
-        // wp_enqueue_script( 'request-verse-js', plugin_dir_url( __FILE__ ) . 'assets/temp.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
-
     }
 
     public function main( $content ){
@@ -78,7 +76,7 @@ class Bible_Verses_References {
         $patterns[0] = '/\./';
         $replacements = array();
         $replacements[0] = ':';
-        return '<abbr rel="tooltip" title="Aguarde...">' . preg_replace("/\./",":", $references[0] )  . '</abbr>';
+        return '<cite rel="tooltip">' . preg_replace("/\./",":", $references[0] )  . '</cite>';
     }
 
     // Create Shortcode tooltip
@@ -95,7 +93,7 @@ class Bible_Verses_References {
 
         $tip = $atts['tip'];
 
-        $output = '<abbr rel="tooltip" title="'. $tip .'">' . str_replace(".",":", $content )  . '</abbr>';
+        $output = '<cite rel="tooltip" title="'. $tip .'">' . str_replace(".",":", $content )  . '</cite><span class="note"></span>';
         return $content;
     }
 

@@ -1,8 +1,9 @@
-let abbrs = Array.prototype.slice.apply(document.querySelectorAll("abbr[rel=tooltip]"))
+const abbrs = Array.prototype.slice.apply(document.querySelectorAll("abbr[rel=tooltip]"))
 
 abbrs.forEach(function (tip) {
-    tip.addEventListener('mouseover', function () {
+    tip.addEventListener('click', function () {
         func(this)
+        console.log('teste');
     })
 })
 
@@ -49,10 +50,10 @@ function func(el) {
             tooltip.style.maxWidth = "340px";
         }
 
-        var pos_left = getOffset(el).left + (el.offsetWidth / 2) - (tooltip.offsetWidth / 2);
-        var pos_top = getOffset(el).top - document.documentElement.scrollTop - tooltip.offsetHeight - 20;
-        // var pos_left = getPosition(el).x + (el.offsetWidth / 2) - (tooltip.offsetWidth / 2);
-        // var pos_top = getPosition(el).y - window.pageYOffset - tooltip.offsetHeight - 20;
+        let pos_left = getOffset(el).left + (el.offsetWidth / 2) - (tooltip.offsetWidth / 2);
+        let pos_top = getOffset(el).top - document.documentElement.scrollTop - tooltip.offsetHeight - 20;
+        // let pos_left = getPosition(el).x + (el.offsetWidth / 2) - (tooltip.offsetWidth / 2);
+        // let pos_top = getPosition(el).y - window.pageYOffset - tooltip.offsetHeight - 20;
 
         if (pos_left < 0) {
             pos_left = el.offsetLeft + el.offsetWidth / 2 - 20;
