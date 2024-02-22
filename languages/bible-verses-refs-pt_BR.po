@@ -5,21 +5,25 @@ msgstr ""
 "Project-Id-Version: Bible Verses References\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bible-verses-"
 "reference\n"
-"POT-Creation-Date: 2022-10-07 10:32-0300\n"
-"PO-Revision-Date: 2022-10-07 10:37-0300\n"
+"POT-Creation-Date: 2024-02-22 11:41-0300\n"
+"PO-Revision-Date: 2024-02-22 11:46-0300\n"
 "Last-Translator: Klaylton Fernando <klayltonfernando@gmail.com>\n"
-"Language-Team: \n"
+"Language-Team: Klaylton Fernando\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Poedit 3.1.1\n"
+"X-Generator: Poedit 3.4.2\n"
 "X-Domain: bible-verses-refs\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-KeywordsList: __;_e\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-SearchPath-0: .\n"
+
+#: bible-verses-references.php:55
+msgid "Loading..."
+msgstr "Carregando..."
 
 #: includes/bible-verses-refs-settings.php:15
 msgid "Bible Verses References"
@@ -85,6 +89,14 @@ msgstr "João Ferreira de Almeida (Português)"
 msgid "Protestant Romanian Corrected Cornilescu Version (Romanian)"
 msgstr "Protestante Romeno Corrigido Versão Cornilescu (romeno)"
 
+#: includes/bible-verses-refs-settings.php:83
+msgid "helper"
+msgstr "ajuda"
+
+#: includes/bible-verses-refs-settings.php:84
+msgid "supplemental"
+msgstr "complementar"
+
 #~ msgid "https://blogdosemeador.com"
 #~ msgstr "https://blogdosemeador.com"
 
@@ -99,3 +111,6 @@ msgstr "Protestante Romeno Corrigido Versão Cornilescu (romeno)"
 
 #~ msgid "https://github.com/bboyguil"
 #~ msgstr "https://github.com/bboyguil"
+
+#~ msgid "Await..."
+#~ msgstr "Aguarde..."

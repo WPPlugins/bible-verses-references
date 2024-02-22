@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=XPG3QWEM8U7YN
 Tags: Bible, biblia, Scripture, Christian, verses, references, theology, teologia, versículo, cristianismo
 Requires at least: 5.0.0
 Tested up to: 6.4.3
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -71,6 +71,10 @@ We will have new features in the next update.
 We are working on implementing new Bible versions and new customization features.
 
 == Changelog ==
+= 1.1.2 =
+* chore: writing error in the translation function;
+* translation: complete translation in pt_BR;
+
 = 1.1.1 =
 * improvements: now the popup arrow is not misaligned;
 * improvements: greater precision when searching for references;

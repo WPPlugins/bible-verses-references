@@ -1,7 +1,7 @@
 <?php
 /*
     Plugin Name: Bible Verses References
-    Version: 1.1.1
+    Version: 1.1.2
     Description: This plugin adds a popup to all bible references present in the content.
     Author: Klaylton Fernando
     Author URI: https://github.com/klaylton
@@ -23,7 +23,7 @@
     require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-deactivate.php';
     require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-settings.php';
 
-    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.1.0' );
+    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.1.2' );
 
 class Bible_Verses_References {
 
@@ -52,7 +52,7 @@ class Bible_Verses_References {
         $translation = get_option( 'bible_verses_refs_settings' )['translations'];
         $data = array(
             'translation' => $translation,
-            'await' => _('Await...', 'bible-verses-refs')
+            'await' => __('Loading...', 'bible-verses-refs')
         );
         wp_enqueue_style( 'bible-verses-refs-css', plugin_dir_url( __FILE__ ) . 'includes/css/bible-verses-refs.css', array(), BIBLE_VERSES_REFERENCES_VERSION, 'all' );
         wp_enqueue_script( 'bible-verses-refs-js', plugin_dir_url( __FILE__ ) . 'includes/js/bible-verses-refs.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
@@ -85,7 +85,7 @@ class Bible_Verses_References {
 
         $atts = shortcode_atts(
             array(
-                'tip' => 'Aguarde...',
+                'tip' => 'Loading...',
             ),
             $atts,
             'tooltip'

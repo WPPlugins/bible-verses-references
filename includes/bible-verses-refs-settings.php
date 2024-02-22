@@ -80,8 +80,8 @@ class Bible_Verses_References_Settings {
 					'rccv' => __( 'Protestant Romanian Corrected Cornilescu Version (Romanian)', 'bible-verses-refs' ),
         		),
 				'default' => 'web',
-				'helper' => __( '', 'bible-verses-refs' ),
-		        'supplemental' => __( '', 'bible-verses-refs' ),
+				'helper' => __('helper', 'bible-verses-refs' ),
+		        'supplemental' => __('supplemental', 'bible-verses-refs' ),
 			)
 		);
 		
