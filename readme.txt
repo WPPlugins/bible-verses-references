@@ -4,7 +4,7 @@ Donate link: https://www.paypal.com/donate/?hosted_button_id=XPG3QWEM8U7YN
 Tags: Bible, biblia, Scripture, verses, references
 Requires at least: 5.0.0
 Tested up to: 7.2
-Stable tag: 1.1.3
+Stable tag: 1.2.0
 Requires PHP: 7.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -71,6 +71,15 @@ We will have new features in the next update.
 We are working on implementing new Bible versions and new customization features.
 
 == Changelog ==
+= 1.2.0 =
+* fix: safe HTML parsing via DOMDocument/DOMXPath (prevents breaking HTML attributes, links, headings and code blocks);
+* fix: validate book names against pt_BR/en_US aliases to eliminate false positives;
+* fix: resolve PHP 8+ warnings on fresh installs and properly load plugin textdomain;
+* fix: rewrite popup JS with single reusable element, AbortController, error handling, memory + sessionStorage cache, and keyboard/touch accessibility;
+* fix: isolate CSS classes under .bvr- prefix and clean up unused files;
+* feat: add popup themes (Light, Dark, Automatic), Copy button, optional excerpt/comment scanning, and [bvr_ignore] shortcode;
+* feat: expand translation list to match all 15 Bible API translations;
+
 = 1.1.3 =
 * compatibility: tested up to WordPress 7.2;
 * chore: fixed plugin name in the installation steps;

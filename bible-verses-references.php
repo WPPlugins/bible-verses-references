@@ -1,7 +1,7 @@
 <?php
 /*
     Plugin Name: Bible Verses References
-    Version: 1.1.3
+    Version: 1.2.0
     Description: This plugin adds a popup to all bible references present in the content.
     Author: Klaylton Fernando
     Author URI: https://github.com/klaylton
@@ -14,131 +14,197 @@
     Domain Path: /languages
 */
 
-    // If this file is called directly, abort.
-    if ( ! defined( 'WPINC' ) ) {
-        die;
-    }
+if ( ! defined( 'WPINC' ) ) {
+	die;
+}
 
-    require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-activate.php';
-    require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-deactivate.php';
-    require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-settings.php';
+define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.2.0' );
+define( 'BIBLE_VERSES_REFERENCES_API_URL', 'https://blogdosemeador.com/wp-json/bible/v1/reference' );
 
-    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.1.3' );
+require_once plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-activate.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-deactivate.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-bible-reference-detector.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-settings.php';
 
 class Bible_Verses_References {
 
-    private static $instance;
-
-    private $plugin_name = 'Bible Verses References';
- 
-    private function __construct() {
-
-        register_activation_hook(__FILE__, 'bible_verses_references_activate' );
-        register_deactivation_hook(__FILE__, 'bible_verses_references_deactivate' );
-        add_filter( 'the_content', array( $this, 'main' ) );
-        add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_custom_scripts' ) );
-        // add_shortcode( 'tooltip', array( $this, 'create_tooltip_shortcode' ) ); temp
-        
-    }
- 
-    public static function get_instance() {
-        if ( null == self::$instance ) {
-            self::$instance = new self;
-        }
-        return self::$instance;
-    }
-
-    public function enqueue_custom_scripts() {
-        $translation = get_option( 'bible_verses_refs_settings' )['translations'];
-        $data = array(
-            'translation' => $translation,
-            'await' => __('Loading...', 'bible-verses-refs')
-        );
-        wp_enqueue_style( 'bible-verses-refs-css', plugin_dir_url( __FILE__ ) . 'includes/css/bible-verses-refs.css', array(), BIBLE_VERSES_REFERENCES_VERSION, 'all' );
-        wp_enqueue_script( 'bible-verses-refs-js', plugin_dir_url( __FILE__ ) . 'includes/js/bible-verses-refs.js', array(), BIBLE_VERSES_REFERENCES_VERSION, true );
-        wp_localize_script( 'bible-verses-refs-js', 'bible_verses_refs', $data );
-    }
-
-    public function main( $content ){
-
-        $reg = '/((?:(?:[123]|I{1,3})\s*)?(?:[A-Z][A-Za-záàâãéèêíïóôõöúçñÁÀÂÃÉÈÍÏÓÔÕÖÚÇÑ]+|Ct|Cc).?\s*(?:1?[0-9]?[0-9])(:|\.)\s*\d{1,3}(?:[,-]\s*\d{1,3})*(?:;\s*(?:(?:[123]|I{1,3})\s*)?(?:[A-Z][A-Za-záàâãéèêíïóôõöúçñÁÀÂÃÉÈÍÏÓÔÕÖÚÇÑ]+|Ct|Cc)?.?\s*(?:1?[0-9]?[0-9]):\s*\d{1,3}(?:[,-]\s*\d{1,3})*)*)/';
-        $reg2 = '/((?:[1234]\s?)?[a-zа-я]+)(\s?\d+(?::(?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*(?:;\s?\d+(?::(?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*|;))*)?)/i';
-        $reg3 = '/((?:([123]|I{1,3})\s?)?[A-Z][A-Za-zá-ùÁ-Ù]+|Ct|Cc)(\s?\d+(?:[:.](?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*(?:;\s?\d+(?::(?:\d+[—–-]\d+|\d+)(?:,\d+[—–-]\d+|,\d+)*|;))*)?)/';
-        
-        $content = preg_replace_callback( $reg3, array( $this, 'output_html' ), $content );
-
-        return $content;
-
-    }
-
-    public function output_html( $references ) {
-        $patterns = array();
-        $patterns[0] = '/\./';
-        $replacements = array();
-        $replacements[0] = ':';
-        return '<cite rel="tooltip">' . preg_replace("/\./",":", $references[0] )  . '</cite>';
-    }
-
-    // Create Shortcode tooltip
-    // Shortcode: [tooltip tip=""]Content[/tooltip]
-    function create_tooltip_shortcode($atts, $content = null) {
-
-        $atts = shortcode_atts(
-            array(
-                'tip' => 'Loading...',
-            ),
-            $atts,
-            'tooltip'
-        );
-
-        $tip = $atts['tip'];
-
-        $output = '<cite rel="tooltip" title="'. $tip .'">' . str_replace(".",":", $content )  . '</cite><span class="note"></span>';
-        return $content;
-    }
-
-    // Temp deactivate
-    public function text( $ref ){
-        $translation = get_option( 'bible_verses_refs_settings' )['translations'];
-        $url = "https://bible-api.com/" . $ref . "?translation=" . $translation;
-
-        $args = array(
-                    'timeout' => 120,
-                    'httpversion' => '1.1',
-                    'sslverify' => false
-                );
-
-        $request = wp_remote_get( $url, $args );
-
-        if( is_wp_error( $request ) ) {
-            return false;
-        }
-
-        $body = wp_remote_retrieve_body( $request );
-
-        $data = json_decode( $body );
-
-        if ( ! isset( $data->text ) ) {
-            return false;
-        }
-
-        return $data->text;
-
-    }
-
-    /**
-	 * Load the plugin text domain for translation.
+	/**
+	 * Instância singleton.
+	 *
+	 * @var Bible_Verses_References|null
 	 */
-	public function load_plugin_textdomain() {
+	private static $instance = null;
 
-        load_plugin_textdomain(
-            'bible-verses-refs',
-            false,
-            basename( dirname( __FILE__ ) ) . '/languages/'
-        );
+	/**
+	 * Detector de referências bíblicas.
+	 *
+	 * @var Bible_Reference_Detector
+	 */
+	private $detector;
 
+	/**
+	 * Construtor privado.
+	 */
+	private function __construct() {
+		$this->detector = new Bible_Reference_Detector();
+
+		register_activation_hook( __FILE__, 'bible_verses_references_activate' );
+		register_deactivation_hook( __FILE__, 'bible_verses_references_deactivate' );
+
+		add_action( 'init', array( $this, 'load_plugin_textdomain' ) );
+		add_action( 'init', array( $this, 'register_shortcodes' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
+
+		add_filter( 'the_content', array( $this, 'process_content' ), 20 );
+
+		$settings = self::get_settings();
+		if ( ! empty( $settings['enable_excerpt'] ) ) {
+			add_filter( 'the_excerpt', array( $this, 'process_content' ), 20 );
+		}
+		if ( ! empty( $settings['enable_comments'] ) ) {
+			add_filter( 'comment_text', array( $this, 'process_content' ), 20 );
+		}
 	}
 
+	/**
+	 * Retorna a instância única da classe.
+	 *
+	 * @return Bible_Verses_References
+	 */
+	public static function get_instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Retorna os valores padrão das configurações do plugin.
+	 *
+	 * @return array
+	 */
+	public static function get_default_settings() {
+		$locale = function_exists( 'get_locale' ) ? get_locale() : 'en_US';
+		$default_translation = ( 0 === strpos( $locale, 'pt' ) ) ? 'almeida' : 'web';
+
+		return array(
+			'translations'    => $default_translation,
+			'theme'           => 'light',
+			'show_icon'       => 1,
+			'enable_excerpt'  => 0,
+			'enable_comments' => 0,
+		);
+	}
+
+	/**
+	 * Retorna as configurações salvas mescladas com os valores padrão.
+	 *
+	 * @return array
+	 */
+	public static function get_settings() {
+		$saved = get_option( 'bible_verses_refs_settings', array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		return wp_parse_args( $saved, self::get_default_settings() );
+	}
+
+	/**
+	 * Registra estilos e scripts (enfileirados condicionalmente apenas quando houver referências).
+	 */
+	public function register_assets() {
+		$settings = self::get_settings();
+		$locale   = function_exists( 'get_locale' ) ? get_locale() : 'en_US';
+		$api_lang = ( 0 === strpos( $locale, 'pt' ) ) ? 'pt_BR' : 'en_US';
+
+		$data = array(
+			'apiUrl'      => BIBLE_VERSES_REFERENCES_API_URL,
+			'translation' => $settings['translations'],
+			'lang'        => $api_lang,
+			'theme'       => $settings['theme'],
+			'i18n'        => array(
+				'loading'  => __( 'Loading...', 'bible-verses-refs' ),
+				'error'    => __( 'Could not load the biblical text. Please try again.', 'bible-verses-refs' ),
+				'notFound' => __( 'Reference not found in this translation.', 'bible-verses-refs' ),
+				'copy'     => __( 'Copy', 'bible-verses-refs' ),
+				'copied'   => __( 'Copied!', 'bible-verses-refs' ),
+				'close'    => __( 'Close', 'bible-verses-refs' ),
+			),
+		);
+
+		wp_register_style(
+			'bible-verses-refs-css',
+			plugin_dir_url( __FILE__ ) . 'includes/css/bible-verses-refs.css',
+			array(),
+			BIBLE_VERSES_REFERENCES_VERSION,
+			'all'
+		);
+
+		wp_register_script(
+			'bible-verses-refs-js',
+			plugin_dir_url( __FILE__ ) . 'includes/js/bible-verses-refs.js',
+			array(),
+			BIBLE_VERSES_REFERENCES_VERSION,
+			true
+		);
+
+		wp_localize_script( 'bible-verses-refs-js', 'bible_verses_refs', $data );
+	}
+
+	/**
+	 * Processa o conteúdo procurando referências bíblicas e enfileira os assets se houver ocorrências.
+	 *
+	 * @param string $content Conteúdo do post/resumo/comentário.
+	 * @return string
+	 */
+	public function process_content( $content ) {
+		if ( is_admin() || is_feed() || ! is_string( $content ) || '' === $content ) {
+			return $content;
+		}
+
+		$settings  = self::get_settings();
+		$show_icon = ! empty( $settings['show_icon'] );
+		$result    = $this->detector->process_html( $content, $show_icon );
+
+		if ( $result['count'] > 0 ) {
+			wp_enqueue_style( 'bible-verses-refs-css' );
+			wp_enqueue_script( 'bible-verses-refs-js' );
+		}
+
+		return $result['content'];
+	}
+
+	/**
+	 * Registra shortcodes do plugin.
+	 */
+	public function register_shortcodes() {
+		add_shortcode( 'bvr_ignore', array( $this, 'ignore_shortcode' ) );
+	}
+
+	/**
+	 * Shortcode [bvr_ignore]...[/bvr_ignore] para excluir trechos da detecção automática.
+	 *
+	 * @param array       $atts    Atributos do shortcode.
+	 * @param string|null $content Conteúdo interno.
+	 * @return string
+	 */
+	public function ignore_shortcode( $atts, $content = null ) {
+		if ( null === $content ) {
+			return '';
+		}
+		return '<span class="no-bible-ref">' . do_shortcode( $content ) . '</span>';
+	}
+
+	/**
+	 * Carrega o textdomain de tradução do plugin.
+	 */
+	public function load_plugin_textdomain() {
+		load_plugin_textdomain(
+			'bible-verses-refs',
+			false,
+			dirname( plugin_basename( __FILE__ ) ) . '/languages/'
+		);
+	}
 }
 
 Bible_Verses_References::get_instance();

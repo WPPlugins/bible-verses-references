@@ -1,281 +1,217 @@
-
-cite {
-    cursor: help;
-    display: inline-block;
-    font-weight: 600;
-    font-style: normal;
-    line-height: inherit;
+.bvr-ref {
+	cursor: pointer;
+	display: inline;
+	font-style: normal;
+	font-weight: 600;
+	line-height: inherit;
+	text-decoration: underline dotted;
+	text-underline-offset: 2px;
 }
 
-cite::after {
-    background-image: url(/wp-content/plugins/bible-verses-references/includes/images/footnote.png);
-    background-repeat: no-repeat;
-    background-size: contain;
-    background-size: 12px;
-    content: "";
-    cursor: context-menu;
-    display: inline-block;
-    height: 12px;
-    margin: 3px;
-    opacity: .5;
-    width: 12px;
+.bvr-ref:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+	border-radius: 2px;
 }
 
-cite:hover::after {
-    opacity: 1;
+.bvr-ref--icon::after {
+	background-image: url("../images/footnote.png");
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 12px 12px;
+	content: "";
+	display: inline-block;
+	height: 12px;
+	margin-left: 3px;
+	opacity: 0.55;
+	vertical-align: middle;
+	width: 12px;
+	transition: opacity 0.15s ease;
 }
 
-#tooltip {
-    position: absolute;
-    display: none;
+.bvr-ref--icon:hover::after,
+.bvr-ref--icon:focus-visible::after {
+	opacity: 1;
 }
 
-cite:hover #tooltip {
-    display: block;
+.bvr-tooltip {
+	--bvr-bg: #ffffff;
+	--bvr-header-bg: #f1f3f5;
+	--bvr-text: #2b2f36;
+	--bvr-title: #1a1d21;
+	--bvr-muted: #6c757d;
+	--bvr-border: #dce1e7;
+	--bvr-btn-bg: rgba(0, 0, 0, 0.06);
+	--bvr-btn-hover: rgba(0, 0, 0, 0.12);
+	--bvr-error: #c92a2a;
+	--bvr-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+
+	position: absolute;
+	top: 0;
+	left: 0;
+	z-index: 99999;
+	width: min(360px, calc(100vw - 16px));
+	opacity: 0;
+	pointer-events: none;
+	transform: translateY(4px);
+	transition: opacity 0.15s ease, transform 0.15s ease;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	text-align: left;
+	text-indent: 0;
 }
 
-/* Setas */
-#tooltip:after {
-    width: 0;
-    height: 0;
-    border-left: 10px solid transparent;
-    border-right: 10px solid transparent;
-    border-top: 10px solid #fff;
-    content: '';
-    position: absolute;
-    left: 50%;
-    /* bottom: -10px; */
-    margin-left: -10px;
+.bvr-tooltip.is-visible {
+	opacity: 1;
+	pointer-events: auto;
+	transform: translateY(0);
 }
 
-#tooltip.top:after {
-    border-top-color: transparent;
-    border-bottom: 10px solid #ccc;
-    border-bottom-color:#ccc;
-    top: -20px;
-    bottom: auto;
+.bvr-tooltip.bvr-theme-dark {
+	--bvr-bg: #1e2229;
+	--bvr-header-bg: #2a2f3a;
+	--bvr-text: #e4e7ec;
+	--bvr-title: #ffffff;
+	--bvr-muted: #9aa4b2;
+	--bvr-border: #3a414e;
+	--bvr-btn-bg: rgba(255, 255, 255, 0.1);
+	--bvr-btn-hover: rgba(255, 255, 255, 0.18);
+	--bvr-error: #ff8787;
+	--bvr-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
-#tooltip.left:after {
-    left: 10px;
-    margin: 0;
+@media (prefers-color-scheme: dark) {
+	.bvr-tooltip.bvr-theme-auto {
+		--bvr-bg: #1e2229;
+		--bvr-header-bg: #2a2f3a;
+		--bvr-text: #e4e7ec;
+		--bvr-title: #ffffff;
+		--bvr-muted: #9aa4b2;
+		--bvr-border: #3a414e;
+		--bvr-btn-bg: rgba(255, 255, 255, 0.1);
+		--bvr-btn-hover: rgba(255, 255, 255, 0.18);
+		--bvr-error: #ff8787;
+		--bvr-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+	}
 }
 
-#tooltip.right:after {
-    right: 10px;
-    left: auto;
-    margin: 0;
+.bvr-tooltip__container {
+	background: var(--bvr-bg);
+	border: 1px solid var(--bvr-border);
+	border-radius: 6px;
+	box-shadow: var(--bvr-shadow);
+	color: var(--bvr-text);
+	overflow: hidden;
+	position: relative;
 }
 
-.rtTooltipHeader {
-    font-family: Arial, Helvetica, serif
+.bvr-tooltip__arrow {
+	position: absolute;
+	width: 10px;
+	height: 10px;
+	background: var(--bvr-bg);
+	border-right: 1px solid var(--bvr-border);
+	border-bottom: 1px solid var(--bvr-border);
+	transform: translateX(-50%) rotate(45deg);
+	z-index: 1;
 }
 
-.rtTooltipBody {
-    font-family: Helvetica, Arial, serif;
-    max-height: 450px;
-    overflow: auto;
+.bvr-tooltip--top .bvr-tooltip__arrow {
+	bottom: -5px;
 }
 
-.rtTooltipBody sup{
-    font-weight: bold;
+.bvr-tooltip--bottom .bvr-tooltip__arrow {
+	top: -5px;
+	background: var(--bvr-header-bg);
+	border-right: none;
+	border-bottom: none;
+	border-left: 1px solid var(--bvr-border);
+	border-top: 1px solid var(--bvr-border);
 }
 
-.rtTooltipBody .ch-ref {
-    font-weight: 700
+.bvr-tooltip__header {
+	align-items: center;
+	background: var(--bvr-header-bg);
+	border-bottom: 1px solid var(--bvr-border);
+	display: flex;
+	gap: 8px;
+	justify-content: space-between;
+	padding: 8px 12px;
 }
 
-.rtTooltipFooter {
-    font-size: 8px;
-    font-weight: normal;
-    font-style: normal;
-    color: #bbb;
+.bvr-tooltip__title {
+	color: var(--bvr-title);
+	font-size: 14px;
+	font-weight: 700;
+	line-height: 1.3;
 }
 
-.rtTooltipDropShadow .rtContainer {
-    -webkit-box-shadow: 0 0 10px 0 #444;
-    -moz-box-shadow: 0 0 10px 0 #444;
-    box-shadow: 0 0 10px 0 #444
+.bvr-tooltip__actions {
+	align-items: center;
+	display: flex;
+	flex-shrink: 0;
+	gap: 6px;
 }
 
-.rtTooltipRoundedCorners .rtContainer {
-    -webkit-border-radius: 4px;
-    -moz-border-radius: 4px;
-    border-radius: 4px;
-    overflow: hidden
+.bvr-tooltip__btn {
+	appearance: none;
+	background: var(--bvr-btn-bg);
+	border: none;
+	border-radius: 4px;
+	color: var(--bvr-text);
+	cursor: pointer;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	padding: 5px 8px;
+	transition: background-color 0.15s ease;
 }
 
-.rtTooltipFooter a {
-    font-family: Helvetica, Arial, serif;
-    font-weight: 400
+.bvr-tooltip__btn:hover,
+.bvr-tooltip__btn:focus-visible {
+	background: var(--bvr-btn-hover);
 }
 
-.rtTooltipBrandLink a:hover,
-.rtTooltipBrandLink a:link,
-.rtTooltipBrandLink a:visited,
-.rtTooltipMoreLink:hover,
-.rtTooltipMoreLink:link,
-.rtTooltipMoreLink:visited {
-    text-decoration: none
+.bvr-tooltip__btn-close {
+	font-size: 15px;
+	padding: 3px 7px;
 }
 
-.rtLight .rtContainer {
-    background: #fff;
-    position: relative;
+.bvr-tooltip__body {
+	font-size: 14px;
+	line-height: 1.55;
+	max-height: 300px;
+	overflow-y: auto;
+	padding: 12px;
 }
 
-.rtLight .rtTooltipHeader {
-    background: #e7e7e7;
-    color: #333
+.bvr-tooltip__verse-num {
+	color: var(--bvr-muted);
+	font-size: 11px;
+	font-weight: 700;
 }
 
-.rtLight .rtTooltipBody {
-    color: #666666;
-    font-weight: normal;
+.bvr-tooltip__status,
+.bvr-tooltip__error {
+	margin: 0;
+	font-size: 13px;
 }
 
-.rtLight .rtTooltipBrandLink a:link,
-.rtLight .rtTooltipBrandLink a:visited {
-    color: #ccc
+.bvr-tooltip__status {
+	color: var(--bvr-muted);
 }
 
-.rtLight .rtTooltipBrandLink a:hover {
-    color: #666
+.bvr-tooltip__error {
+	color: var(--bvr-error);
 }
 
-.rtLight .rtTooltipMoreLink:link,
-.rtLight .rtTooltipMoreLink:visited {
-    color: #0080FF
+.bvr-tooltip__footer {
+	border-top: 1px solid var(--bvr-border);
+	color: var(--bvr-muted);
+	font-size: 11px;
+	padding: 6px 12px;
+	text-align: right;
 }
 
-.rtLight .rtTooltipMoreLink:hover {
-    color: #66B2FF
-}
-
-.rtDark .rtContainer {
-    background: #555
-}
-
-.rtDark .rtTooltipHeader {
-    background: #888;
-    color: #eee
-}
-
-.rtDark .rtTooltipBody {
-    color: #fff
-}
-
-.rtDark .rtTooltipBrandLink a:link,
-.rtDark .rtTooltipBrandLink a:visited {
-    color: #999
-}
-
-.rtDark .rtTooltipBrandLink a:hover {
-    color: #eee
-}
-
-.rtDark .rtTooltipMoreLink:link,
-.rtDark .rtTooltipMoreLink:visited {
-    color: #fff
-}
-
-.rtDark .rtTooltipMoreLink:hover {
-    color: #ccc
-}
-
-.rtTooltipSocialIcon {
-    background: url(//api.reftagger.com/v2/social-icons.png)
-}
-
-.rtTooltip {
-    text-align: left;
-    text-indent: 0;
-    width: 400px;
-    min-height: 140px;
-    z-index: 99;
-    max-width: 100%;
-}
-
-.rtTooltip div {
-    text-align: left
-}
-
-.rtTooltipHeader {
-    border: 0;
-    font-size: 14px;
-    font-weight: 700;
-    line-height: 32px;
-    height: 32px;
-    margin: 0;
-    padding: 0 20px 0 15px
-}
-
-.rtTooltipBody {
-    border: 0;
-    line-height: 1.4;
-    font-size: 14px;
-    margin: 0;
-    min-height: 40px;
-    padding: 19px 20px 0 15px
-}
-
-.rtTooltipBody .ch-ref,
-.rtTooltipBody .verse-ref {
-    font-size: 85%;
-    position: relative;
-    top: -1px
-}
-
-.rtTooltipFooter {
-    border: 0;
-    font-size: 14px;
-    line-height: 14px;
-    letter-spacing: normal;
-    padding: 22px 32px 12px 15px;
-    text-align: left
-}
-
-.rtTooltipFooter div {
-    text-align: right
-}
-
-.rtTooltipFooter .rtTooltipMoreLink {
-    float: right
-}
-
-.rtTooltipFooter .rtTooltipBrandLink {
-    display: inline-block;
-    margin-right: 20px;
-    font-size: 12px
-}
-
-.rtTooltipSocial {
-    float: right
-}
-
-.rtTooltip .rtTooltipSocialIcon {
-    display: inline-block;
-    margin-top: 8px;
-    height: 19px;
-    width: 21px
-}
-
-.rtTooltip,
-.rtTooltip a,
-.rtTooltipBody p,
-.rtTooltipBody span {
-    letter-spacing: normal;
-    margin: 0;
-    padding: 0
-}
-
-.rtLibronix img {
-    float: none
-}
-
-.libronixLinkImage {
-    border: 0;
-    float: none;
-    margin: 0 0 0 4px;
-    padding: 0
+.bvr-tooltip__footer:empty {
+	display: none;
 }
