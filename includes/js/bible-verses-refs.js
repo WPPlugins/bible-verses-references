@@ -6,18 +6,21 @@ document.addEventListener("DOMContentLoaded", function () {
         timeout;
 
     async function getVerses(ref) {
-        ref = ref.replaceAll(";", ",");
-        let url = `https://bible-api.com/${ref}`;
+        // ref = ref.replaceAll(";", ",");
+        let urlBase = `https://blogdosemeador.com/wp-json/bible/v1/reference`;
+        let url = `${urlBase}?ref=${ref}&lang=pt_BR`;
         if (bible_verses_refs.translation) {
-            url += `?translation=${bible_verses_refs.translation}`;
+            url += `&translation=${bible_verses_refs.translation}`;
         }
         const response = await fetch(url);
         if (!response.ok) {
             throw new Error(`Um erro ocorreu: ${response.status}`);
         }
         const json = await response.json();
-        const verses = json.verses.reduce((acc, verse) => {
-            acc += `<sup>(${verse.chapter}.${verse.verse}) </sup>${verse.text}`;
+        const verses = Object.entries(json.verses).reduce((acc, [chapter, verses]) => {
+            Object.entries(verses).forEach(([verse, text]) => {
+                acc += `<sup>(${chapter}.${verse}) </sup>${text}`;
+            });
             return acc;
         }, "");
 

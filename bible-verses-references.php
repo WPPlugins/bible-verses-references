@@ -1,7 +1,7 @@
 <?php
 /*
     Plugin Name: Bible Verses References
-    Version: 1.1.2
+    Version: 1.1.3
     Description: This plugin adds a popup to all bible references present in the content.
     Author: Klaylton Fernando
     Author URI: https://github.com/klaylton
@@ -23,7 +23,7 @@
     require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-deactivate.php';
     require plugin_dir_path( __FILE__ ) . 'includes/bible-verses-refs-settings.php';
 
-    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.1.2' );
+    define( 'BIBLE_VERSES_REFERENCES_VERSION', '1.1.3' );
 
 class Bible_Verses_References {
 
